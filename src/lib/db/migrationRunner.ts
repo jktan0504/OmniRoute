@@ -224,7 +224,7 @@ function getMigrationFiles(): Array<{ version: string; name: string; path: strin
   const files = fs
     .readdirSync(MIGRATIONS_DIR)
     .filter((f) => f.endsWith(".sql"))
-    .sort()
+    .sort(new Intl.Collator("en", { numeric: true }).compare)
     .map((filename) => {
       const match = filename.match(/^(\d+)_(.+)\.sql$/);
       if (!match) return null;

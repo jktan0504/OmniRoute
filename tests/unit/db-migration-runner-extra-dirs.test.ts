@@ -113,6 +113,25 @@ function runWithExtras(extraSpec: string | null): RunResult {
   }
 }
 
+test("a backported UTC migration runs after numbered migrations", () => {
+  const numbered = "235_probe_table.sql";
+  const timestamped = "20261203131002_probe_index.sql";
+  try {
+    writeMigrations(CORE_DIR, {
+      [numbered]: "CREATE TABLE probe (id INTEGER);",
+      [timestamped]: "CREATE INDEX probe_id ON probe(id);",
+    });
+    const result = runWithExtras(null);
+    assert.deepEqual(
+      result.rows.map((row) => row.version),
+      ["001", "002", "235", "20261203131002"]
+    );
+  } finally {
+    fs.rmSync(path.join(CORE_DIR, numbered), { force: true });
+    fs.rmSync(path.join(CORE_DIR, timestamped), { force: true });
+  }
+});
+
 test("sem a env, o runner só enxerga o diretório core (comportamento atual)", async () => {
   const r = runWithExtras(null);
   assert.deepEqual(

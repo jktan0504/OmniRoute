@@ -493,11 +493,11 @@ const SCHEMA_SQL = `
   CREATE INDEX IF NOT EXISTS idx_quota_snapshots_provider_time ON quota_snapshots(provider, created_at);
   CREATE INDEX IF NOT EXISTS idx_quota_snapshots_connection_time ON quota_snapshots(connection_id, created_at);
   CREATE INDEX IF NOT EXISTS idx_quota_snapshots_created_at ON quota_snapshots(created_at);
+  CREATE INDEX IF NOT EXISTS idx_quota_snapshots_conn_window_latest ON quota_snapshots(connection_id, window_key, created_at DESC, id DESC);
 `;
 
 // ──────────────── Singleton DB Instance ────────────────
-// Use globalThis to survive Next.js dev HMR module re-evaluation.
-// Module-level `let` resets on every webpack recompile, causing connection leaks.
+// Keep the handle on globalThis to prevent connection leaks across Next.js dev HMR.
 
 declare global {
   var __omnirouteDb: SqliteAdapter | undefined;
