@@ -90,7 +90,11 @@ export function findMigrationAnomalies(filenames, knownDuplicates, knownGaps) {
   duplicates.sort((a, b) => a.version.localeCompare(b.version));
 
   // Gaps: buracos na sequência min..max que não estão na allowlist.
-  const versions = [...byVersion.keys()].map((v) => parseInt(v, 10)).sort((a, b) => a - b);
+  // Upstream UTC timestamp versions are sparse. They still participate in duplicate checks above.
+  const versions = [...byVersion.keys()]
+    .filter((v) => v.length !== 14)
+    .map((v) => parseInt(v, 10))
+    .sort((a, b) => a - b);
   const gaps = [];
   if (versions.length > 0) {
     const min = versions[0];

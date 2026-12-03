@@ -25,6 +25,20 @@ test("clean contiguous sequence has no anomalies", () => {
   assert.deepEqual(r.badNames, []);
 });
 
+test("sparse UTC timestamps are checked for duplicates but not for sequential gaps", () => {
+  const files = [
+    "20261203131002_first.sql",
+    "20261203131002_duplicate.sql",
+    "20261203131004_later.sql",
+  ];
+  const r = findMigrationAnomalies(files, EMPTY, EMPTY) as Anomalies;
+  assert.deepEqual(r.gaps, []);
+  assert.deepEqual(
+    r.duplicates.map((entry) => entry.version),
+    ["20261203131002"]
+  );
+});
+
 test("flags a filename without a zero-padded numeric prefix", () => {
   const files = ["001_a.sql", "add_index.sql", "2_short.sql"];
   const r = findMigrationAnomalies(files, EMPTY, EMPTY) as Anomalies;
